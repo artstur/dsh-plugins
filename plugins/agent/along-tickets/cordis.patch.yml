@@ -1,0 +1,9 @@
+# Along 工单：只读读取 Along 桥接的 Super Agent 编排库（orchestrator.sqlite），
+# 把「为什么做 / 做了什么 / 结果如何」显示在侧边栏面板里。
+# stateDir 指向 along-health 运行时（dsh-superagent）的 state 目录；换部署时改这里。
+- insert:
+    - id: along-tickets
+      name: '@local/along-tickets'
+      config:
+        enabled: true
+        stateDir: /Users/celiali/Documents/个性化/dsh-superagent-prototype/.artifacts/along-health-runtime/state

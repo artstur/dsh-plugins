@@ -31,6 +31,7 @@
     { "source": "loop-trajectory", "path": "plugins/agent/loop-trajectory", "group": "agent" },
     { "source": "verify-before-finish", "path": "plugins/agent/verify-before-finish", "group": "agent" },
     { "source": "access-auto-approval", "path": "plugins/agent/access-auto-approval", "group": "agent" },
-    { "source": "self-iteration", "path": "plugins/agent/self-iteration", "group": "agent" }
+    { "source": "self-iteration", "path": "plugins/agent/self-iteration", "group": "agent" },
+    { "source": "along-tickets", "path": "plugins/agent/along-tickets", "group": "agent" }
   ]
 }

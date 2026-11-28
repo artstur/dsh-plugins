@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Along Tickets",
+    "description": "Read-only view of every ticket Along hands to the DSH Super Agent cluster: request, evaluation and orchestration reason, execution state and result summary. Data comes from the along-health runtime's orchestrator.sqlite; the plugin never writes."
+  }
+}

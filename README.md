@@ -30,13 +30,13 @@
 
 当前的需求识别采用保守规则：只处理「我聊」里自己写下的想法和联系人发来的产品相关反馈；问候、纯链接与无关聊天会被忽略。自动迭代可以关闭或设为试运行，执行有频率限制，Agent 也可以判断需求暂不可做。这里展示的是一个可观察的产品实验，而不是对每条消息都保证自动更新。
 
-## 12 个插件如何组合
+## 13 个插件如何组合
 
 | 层次 | 插件 | 作用 |
 | --- | --- | --- |
 | 工作空间 | [笔记](plugins/workspace/notes-panel) · [面聊](plugins/workspace/facechat-recorder) · [消息](plugins/workspace/chat-room) · [番茄钟](plugins/workspace/pomodoro-timer) · [探索地图](plugins/workspace/exploration-atlas) | 捕获、沉淀和呈现人的工作与交流 |
 | 数据与入口 | [资源接口](plugins/context/resource-api) · [`#` 引用](plugins/context/knowledge-context-reference) · [随手问](plugins/context/quick-ask) | 让 Agent 在具体场景里找到需要的内容 |
-| Agent 运行 | [Loop 轨迹](plugins/agent/loop-trajectory) · [完成前验证](plugins/agent/verify-before-finish) · [权限审查](plugins/agent/access-auto-approval) · [自驱动迭代](plugins/agent/self-iteration) | 让运行过程可见，并尝试修改验证、授权和迭代规则 |
+| Agent 运行 | [Loop 轨迹](plugins/agent/loop-trajectory) · [完成前验证](plugins/agent/verify-before-finish) · [权限审查](plugins/agent/access-auto-approval) · [自驱动迭代](plugins/agent/self-iteration) · [Along 工单](plugins/agent/along-tickets) | 让运行过程可见，并尝试修改验证、授权和迭代规则 |
 
 每个目录都是可独立安装的 DSH bundle；它们也可以通过统一协议组合。插件的具体功能、依赖和使用边界见各自的 README。
 
@@ -52,7 +52,7 @@ DSH 让我第一次具体地体验到“言出法随”：说出一个需求，A
 
 本仓库是公开的分发镜像。DSH 实际运行的插件源码位于本机 `default-workspace`；每个 `plugins/<group>/<name>` 目录保留独立的 `package.json` 和 `cordis.patch.yml`，可交给 DSH `plugin_manager` 安装。
 
-macOS LaunchAgent `com.artstur.dsh-plugin-sync` 每 5 分钟按 [`plugins.json`](plugins.json) 将 12 个插件同步到对应目录，更新 [`catalog.json`](catalog.json)，有变化时提交并推送到 GitHub。同步器不删除源插件，也不强制推送。
+macOS LaunchAgent `com.artstur.dsh-plugin-sync` 每 5 分钟按 [`plugins.json`](plugins.json) 将 13 个插件同步到对应目录，更新 [`catalog.json`](catalog.json)，有变化时提交并推送到 GitHub。同步器不删除源插件，也不强制推送。
 
 验证全部插件：
 

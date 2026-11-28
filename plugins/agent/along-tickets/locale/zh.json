@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Along 工单",
+    "description": "只读展示 Along 交给 DSH Super Agent 集群的每一次工单：请求、评估与编排原因、执行状态和结果摘要。数据来自 along-health 运行时的 orchestrator.sqlite，插件本身不写入任何内容。"
+  }
+}

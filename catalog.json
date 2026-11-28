@@ -97,6 +97,14 @@
       "name": "@local/self-iteration",
       "version": "1.0.5",
       "description": "自驱动迭代：读取「消息」里收到的 DSH 插件反馈，自动生成迭代需求，用创造模式的主 Agent 完成迭代，并把迭代记录以「自驱动」来源写进对应插件的笔记。"
+    },
+    {
+      "source": "along-tickets",
+      "path": "plugins/agent/along-tickets",
+      "group": "agent",
+      "name": "@local/along-tickets",
+      "version": "1.1.0",
+      "description": "Along 工单：把 Along 交给 DSH Super Agent 集群的每一次工单（编排原因、执行与结果）显示在侧边栏插件里，供人复盘与审计。"
     }
   ]
 }
