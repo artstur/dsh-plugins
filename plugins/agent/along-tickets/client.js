@@ -233,7 +233,8 @@ window.__ModuleLoader__.load({
       '.dsh-along-filter{appearance:none;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:4px 11px;cursor:pointer}',
       '.dsh-along-filter[data-active=true]{border-color:var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-weight:600}',
       '.dsh-along-select-label{display:flex;align-items:center;gap:7px;color:var(--dsw-alias-label-secondary);font-size:12px;min-width:0;max-width:100%}',
-      '.dsh-along-select{box-sizing:border-box;min-width:130px;max-width:320px;width:100%;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);padding:6px 10px;font:inherit}',
+      '.dsh-along-select-caption{flex:none;white-space:nowrap}',
+      '.dsh-along-select{box-sizing:border-box;min-width:0;max-width:320px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);padding:6px 10px;font:inherit}',
       '.dsh-along-select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.dsh-along-matching{color:var(--dsw-alias-label-secondary);font-size:12px}',
       '.dsh-along-list{display:grid;gap:10px}',
       '.dsh-along-card{display:block;width:100%;text-align:left;appearance:none;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:inherit;font:inherit;padding:13px 15px;cursor:pointer}',
@@ -280,6 +281,10 @@ window.__ModuleLoader__.load({
       return h('span', { className: 'dsh-along-chip', 'data-kind': props.kind }, props.label);
     }
 
+    function userLabel(ticket, t) {
+      return ticket.userName && ticket.userName !== ticket.userId ? ticket.userName : t('unknownUser');
+    }
+
     function TicketCard(props) {
       const ticket = props.ticket;
       const t = props.t;
@@ -301,7 +306,7 @@ window.__ModuleLoader__.load({
           h('p', { className: 'dsh-along-row-text' + (ticket.resultSummary ? '' : ' dsh-along-row-text--muted') },
             ticket.resultSummary ? excerpt(ticket.resultSummary, 360) : t('noResult'))),
         h('div', { className: 'dsh-along-detail-meta' },
-          h('span', null, t('filterUser') + ': ' + (ticket.userName || ticket.userId || t('unknownUser'))),
+          h('span', null, t('filterUser') + ': ' + userLabel(ticket, t)),
           h('span', null, t('goal') + ': ' + (ticket.goalTitle || ticket.goalId || t('noGoal'))),
           ticket.requestId ? h('span', null, t('requestId') + ': ' + ticket.requestId) : null,
           ticket.workerSessionId ? h('span', null, t('worker') + ': ' + ticket.workerSessionId) : null));
@@ -359,10 +364,10 @@ window.__ModuleLoader__.load({
           h(KeyValues, { rows: [
             { key: t('initiatedAt'), value: formatTime(ticket.triggerAt || ticket.createdAt, lang) },
             { key: t('source'), value: ticket.source },
-            { key: t('sender'), value: ticket.sender },
+            { key: t('sender'), value: ticket.sender === ticket.userId ? userLabel(ticket, t) : ticket.sender },
             { key: t('via'), value: [ticket.via, ticket.addressed].filter(Boolean).join(' / ') },
             { key: t('requestId'), value: ticket.requestId },
-            { key: t('filterUser'), value: ticket.userName || ticket.userId },
+            { key: t('filterUser'), value: userLabel(ticket, t) },
             { key: t('goal'), value: ticket.goalTitle || ticket.goalId },
             { key: t('scope'), value: [ticket.scopeKind, ticket.message ? excerpt(ticket.message, 240) : ''].filter(Boolean).join(' · ') },
           ] }),
@@ -493,21 +498,27 @@ window.__ModuleLoader__.load({
       const counts = data && data.counts ? data.counts : { open: 0, active: 0, ended: 0 };
       const userKey = (ticket) => JSON.stringify([ticket.userId || '']);
       const goalKey = (ticket) => JSON.stringify([ticket.userId || '', ticket.goalId || '', ticket.goalId ? '' : ticket.goalTitle || '']);
-      const userLabel = (ticket) => ticket.userName && ticket.userName !== ticket.userId
-        ? ticket.userName + (ticket.userId ? ' · ' + ticket.userId : '')
-        : ticket.userId || t('unknownUser');
       const users = new Map();
       const goals = new Map();
       for (const ticket of tickets) {
-        if (!users.has(userKey(ticket))) users.set(userKey(ticket), userLabel(ticket));
-        if (!goals.has(goalKey(ticket))) goals.set(goalKey(ticket),
-          (ticket.goalTitle || ticket.goalId || t('noGoal')) + (ticket.userId ? ' · ' + userLabel(ticket) : '')
+        const user = userKey(ticket);
+        if (!users.has(user)) users.set(user, userLabel(ticket, t));
+        if (userFilter && user !== userFilter) continue;
+
+        const goal = goalKey(ticket);
+        if (!goals.has(goal)) goals.set(goal,
+          (ticket.goalTitle || ticket.goalId || t('noGoal')) + (!userFilter && ticket.userId ? ' · ' + userLabel(ticket, t) : '')
           + (ticket.goalId && ticket.goalTitle ? ' · ' + ticket.goalId : ''));
       }
+      const selectedGoal = goals.has(goalFilter) ? goalFilter : '';
+      React.useEffect(() => {
+        if (goalFilter && !selectedGoal) setGoalFilter('');
+      }, [goalFilter, selectedGoal]);
+
       const visible = tickets.filter((ticket) =>
         (filter === 'all' || ticket.status === filter)
         && (!userFilter || userKey(ticket) === userFilter)
-        && (!goalFilter || goalKey(ticket) === goalFilter));
+        && (!selectedGoal || goalKey(ticket) === selectedGoal));
 
       const errorText = (() => {
         if (!error) return '';
@@ -532,13 +543,15 @@ window.__ModuleLoader__.load({
             busy ? t('loading') : t('refresh'))));
 
       const identityFilters = h('div', { className: 'dsh-along-toolbar' },
-        h('label', { className: 'dsh-along-select-label' }, t('filterUser'),
+        h('label', { className: 'dsh-along-select-label' },
+          h('span', { className: 'dsh-along-select-caption' }, t('filterUser')),
           h('select', { className: 'dsh-along-select', 'aria-label': t('filterUser'), value: userFilter,
             onChange: (event) => setUserFilter(event.target.value) },
           h('option', { value: '' }, t('allUsers')),
           Array.from(users, ([value, label]) => h('option', { key: value, value }, label)))),
-        h('label', { className: 'dsh-along-select-label' }, t('filterGoal'),
-          h('select', { className: 'dsh-along-select', 'aria-label': t('filterGoal'), value: goalFilter,
+        h('label', { className: 'dsh-along-select-label' },
+          h('span', { className: 'dsh-along-select-caption' }, t('filterGoal')),
+          h('select', { className: 'dsh-along-select', 'aria-label': t('filterGoal'), value: selectedGoal,
             onChange: (event) => setGoalFilter(event.target.value) },
           h('option', { value: '' }, t('allGoals')),
           Array.from(goals, ([value, label]) => h('option', { key: value, value }, label)))),
