@@ -18,6 +18,26 @@ import {
   titleFromText,
 } from '../logic.js'
 
+test('detects UI feedback with English words: 「这个人像点了没有反应，可以把这个 button 去掉」', () => {
+  const verdict = detectIdea('这个人像点了没有反应，可以把这个 button 去掉')
+  assert.equal(verdict.matched, true)
+  assert.ok(verdict.signals.includes('complaint'))
+  assert.ok(verdict.signals.includes('request'))
+  assert.ok(verdict.signals.includes('context'))
+})
+
+test('detects a removal request without a complaint: 「把右上角那个按钮去掉」', () => {
+  const verdict = detectIdea('把右上角那个按钮去掉')
+  assert.equal(verdict.matched, true)
+  assert.ok(verdict.signals.includes('request'))
+  assert.ok(verdict.signals.includes('context'))
+})
+
+test('still ignores unrelated English chatter', () => {
+  assert.equal(detectIdea('hello world').matched, false)
+  assert.equal(detectIdea('today weather is good').matched, false)
+})
+
 test('detects the reference feedback message 「点击图片无法放大捏」', () => {
   const verdict = detectIdea('点击图片无法放大捏')
   assert.equal(verdict.matched, true)

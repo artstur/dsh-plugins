@@ -81,15 +81,19 @@ export function resolveConfig(raw) {
 
 /** A complaint / observed defect: usually actionable without "please". */
 const COMPLAINT =
-  /(无法|不能|不会|不行|不工作|不起作用|没生效|失效|没用|不好用|坏了|没法|看不到|看不见|没反应|点不动|点不了|打不开|放大|放不大|缩小|缩不了|卡住|卡了|崩溃|报错|错误|失败|乱码|错位|重叠|挡住|遮住|太小|太大|改不了|删不掉|发不出|发不了|不显示|没显示|显示不了|闪退|很慢|太慢|延迟|没声音|没画面|读不出|识别错|不对|错得|搞错|失灵|缺)/
+  /(无法|不能|不会|不行|不工作|不起作用|没生效|不生效|失效|没用|没有用|不好用|坏了|没法|看不到|看不见|没反应|没有反应|点了没反应|点了没有反应|点了没动静|没动静|没响应|无响应|点不开|点不动|点不了|点了.*没|不弹出|没弹出|不出来|没出现|没有出现|不能用|用不了|不响应|不显示|没显示|显示不了|打不开|放大|放不大|缩小|缩不了|卡住|卡了|崩溃|报错|错误|失败|乱码|错位|重叠|挡住|遮住|太小|太大|改不了|删不掉|发不出|发不了|闪退|很慢|太慢|延迟|没声音|没画面|读不出|识别错|不对|错得|搞错|失灵|白屏|死链|缺)/
 
 /** An explicit request / suggestion. */
 const REQUEST =
-  /(希望|建议|能不能|可不可以|可以.*吗|可以.*嘛|支持|增加|加个|加一个|添加|优化|改进|修复|应该|最好|需要|想要|求个|求个功能|麻烦|考虑|请|帮我|搞个|做个|弄个)/
+  /(希望|建议|能不能|可不可以|可以.*吗|可以.*嘛|支持|增加|加个|加一个|添加|优化|改进|修复|应该|最好|需要|想要|求个|求个功能|麻烦|考虑|请|帮我|搞个|做个|弄个|去掉|删掉|移除|删除|不要|别要|隐藏|收起|屏蔽|关掉|改一下|改成|换成|放到|挪到|移到|调整)/
 
-/** A DSH plugin / interface domain word — the idea must be about this product. */
+/**
+ * A DSH plugin / interface domain word — the idea must be about this product.
+ * English UI words are matched case-insensitively so feedback like
+ * "把这个 button 去掉" is understood.
+ */
 const CONTEXT =
-  /(插件|DSH|dsh|harness|DeepSeek|功能|界面|按钮|图标|面板|侧边栏|消息|图片|附件|笔记|日程|工作台|终端|设置|快捷键|搜索|主题|字体|颜色|深色|浅色|导出|导入|录音|语音|视频|拍照|粘贴|拖拽|长按|双击|右键|版本|更新|聊天|联系人|输入框|发送|预览|复制|分享|灯箱|滚动|列表|弹窗|红点|未读|文件|链接|表格|代码块|markdown)/
+  /(插件|DSH|dsh|harness|DeepSeek|功能|界面|按钮|图标|面板|侧边栏|消息|图片|附件|笔记|日程|工作台|终端|设置|快捷键|搜索|主题|字体|颜色|深色|浅色|导出|导入|录音|语音|视频|拍照|粘贴|拖拽|长按|双击|右键|版本|更新|聊天|联系人|输入框|发送|预览|复制|分享|灯箱|滚动|列表|弹窗|红点|未读|文件|链接|表格|代码块|markdown|入口|头像|昵称|备注|人像|悬停|点击|主态|客态|开关|菜单|卡片|标签|角标|通知|提醒|button|icon|ui|hover|avatar|panel|sidebar|message|image|notification|push|settings|input|search|dialog|popup|menu|chip|badge|toolbar|card|lightbox|header|footer)/i
 
 /** Pure greetings / acknowledgements are never requirements. */
 const IGNORE =

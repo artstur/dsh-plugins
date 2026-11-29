@@ -247,9 +247,28 @@ window.__ModuleLoader__.load({
      * (and VERSION) when this plugin ships.
      * ------------------------------------------------------------------ */
 
-    const VERSION = '1.0.5';
+    const VERSION = '1.0.6';
 
     const CHANGELOG = [
+      {
+        version: '1.0.6',
+        at: '2026-11-29T18:00+08:00',
+        source: 'harness',
+        points: {
+          zh: [
+            '修复：识别更宽的中英文反馈——「没有反应」「点了没反应」「去掉 / 删掉 / 移除」以及 button / icon / UI 等英文界面词现在都能识别',
+            '修复：像「这个人像点了没有反应，可以把这个 button 去掉」这类反馈会生成需求并触发自驱动迭代',
+            '改进：英文界面词按不区分大小写匹配，无关的英文闲聊仍会被忽略',
+            '测试：补充这条真实反馈与「把按钮去掉」的回归用例',
+          ],
+          en: [
+            'Fixed: broader Chinese/English detection — "没有反应", "点了没反应", "去掉/删掉/移除" and English UI words such as button / icon / UI are recognized now',
+            'Fixed: feedback like "这个人像点了没有反应，可以把这个 button 去掉" now becomes a requirement and triggers a self-driven iteration',
+            'Improved: English UI words match case-insensitively while unrelated English chatter is still ignored',
+            'Tests: added regression cases for this real message and a plain "把按钮去掉" request',
+          ],
+        },
+      },
       {
         version: '1.0.5',
         at: '2026-10-29T23:58+08:00',
