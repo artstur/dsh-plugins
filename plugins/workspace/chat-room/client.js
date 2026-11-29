@@ -21,7 +21,7 @@ window.__ModuleLoader__.load({
     const API = '/plugin/chat-room';
     const DEFAULT_RELAY = 'https://ntfy.sh';
     const MAX_TEXT = 2000;
-    const PLUGIN_ZIP = 'chat-room-1.13.1.tgz';
+    const PLUGIN_ZIP = 'chat-room-1.13.2.tgz';
 
     /* An avatar is stored as a small square data URL: the picker crops and
        shrinks whatever picture is chosen, so the saved state stays light. */
@@ -50,7 +50,7 @@ window.__ModuleLoader__.load({
 
     /* The version of this front-end build. It is shown in the settings, so a
        stale page can be told apart from a current one at a glance. */
-    const CLIENT_BUILD = '1.13.1';
+    const CLIENT_BUILD = '1.13.2';
 
     function injectStyles() {
       if (typeof document === 'undefined') return;
@@ -545,28 +545,6 @@ window.__ModuleLoader__.load({
           h('path', { key: 'list-2', d: 'M17.2 12h3.2' }),
           h('path', { key: 'list-3', d: 'M17.2 15.6h2.2' }),
         ],
-      );
-    }
-
-    /** One person: the conversation with myself. */
-    function selfGlyph(size) {
-      return h(
-        'svg',
-        {
-          viewBox: '0 0 24 24',
-          width: size,
-          height: size,
-          fill: 'none',
-          stroke: 'currentColor',
-          strokeWidth: 1.8,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-          'aria-hidden': true,
-          focusable: 'false',
-          style: { display: 'block' },
-        },
-        h('circle', { cx: 12, cy: 8, r: 3.6 }),
-        h('path', { d: 'M5 20c0-3.4 3.1-5.6 7-5.6s7 2.2 7 5.6' }),
       );
     }
 
@@ -1714,18 +1692,6 @@ window.__ModuleLoader__.load({
         await sendPicture(file);
       };
 
-      /** Opens the conversation with myself, creating it on first use. */
-      const openSelfChat = async () => {
-        setSendError('');
-        const result = await post('/self-chat', {});
-        if (!result || !result.ok) {
-          setSendError(t('loadError'));
-          return;
-        }
-        if (result.state) applyState(result.state);
-        setThreadReload((value) => value + 1);
-      };
-
       const handleAdd = async () => {
         setFormError('');
         const code = addCodeInput.trim();
@@ -2532,17 +2498,6 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsh-msg-rail-actions' },
-            h(
-              'button',
-              {
-                type: 'button',
-                className: 'dsh-msg-btn dsh-msg-btn--icon',
-                title: t('selfChat'),
-                'aria-label': t('selfChat'),
-                onClick: () => void openSelfChat(),
-              },
-              selfGlyph(15),
-            ),
             h(
               'button',
               {
@@ -3657,8 +3612,22 @@ window.__ModuleLoader__.load({
               { zh: '联系人版本记录', en: 'Contacts version log' },
               { zh: '消息插件版本记录', en: 'Messages plugin version log' },
             ],
-            version: '1.13.1',
+            version: '1.13.2',
             entries: [
+              {
+                version: '1.13.2',
+                at: '2026-11-29T17:58+08:00',
+                source: 'self-driven',
+                sourceName: 'DeepSeek Harness',
+                points: {
+                  zh: [
+                    '移除「消息」标题栏右侧点击没有反应的人像按钮；「我聊」会自动出现在联系人列表最上方，点一下就能打开',
+                  ],
+                  en: [
+                    'Removed the unresponsive person button from the Messages title bar; "Chat with myself" now appears automatically at the top of the contact list and opens with one click',
+                  ],
+                },
+              },
               {
                 version: '1.13.1',
                 at: '2026-11-02T19:52+08:00',

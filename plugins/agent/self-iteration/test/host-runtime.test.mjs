@@ -373,6 +373,42 @@ test('GET /state is read-only and the periodic scan interval is configurable', a
   }
 })
 
+test('a recent unrecognized message is re-checked after the detector improves', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-self-iteration-'))
+  const previousHome = process.env.DSH_HOME
+  process.env.DSH_HOME = home
+  const now = Date.now()
+  writeSelfChatState(home, [{ id: 'm-reeval', at: now, mine: true, text: '今天天气不错' }])
+  const harness = makeHarness(home)
+  try {
+    apply(harness.ctx, { enabled: true, autoIterate: false, scanIntervalMs: 0, workspaceRoot: home })
+    await new Promise((resolve) => setTimeout(resolve, 1800))
+    const first = await call(harness.routes, 'POST', '/action', { action: 'scan' })
+    assert.equal(first.json.created, 0, 'unrecognized text creates no requirement')
+
+    // The same message id now carries an understandable complaint/request —
+    // as if a newer detector release re-read the message.
+    writeSelfChatState(home, [
+      { id: 'm-reeval', at: now, mine: true, text: '这个人像点了没有反应，可以把这个 button 去掉' },
+    ])
+    const second = await call(harness.routes, 'POST', '/action', { action: 'scan' })
+    assert.equal(second.json.created, 1, 'the recent message is re-evaluated by a normal scan')
+    const state = (await call(harness.routes, 'GET', '/state')).json.state
+    assert.equal(state.requirements[0].messageId, 'm-reeval')
+  } finally {
+    for (const dispose of harness.disposers.reverse()) {
+      try {
+        dispose()
+      } catch (error) {
+        /* ignore */
+      }
+    }
+    if (previousHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = previousHome
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
 test('a Messages state change triggers an immediate scan even with the timer off', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-self-iteration-'))
   const previousHome = process.env.DSH_HOME

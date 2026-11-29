@@ -258,13 +258,13 @@ window.__ModuleLoader__.load({
           zh: [
             '修复：识别更宽的中英文反馈——「没有反应」「点了没反应」「去掉 / 删掉 / 移除」以及 button / icon / UI 等英文界面词现在都能识别',
             '修复：像「这个人像点了没有反应，可以把这个 button 去掉」这类反馈会生成需求并触发自驱动迭代',
-            '改进：英文界面词按不区分大小写匹配，无关的英文闲聊仍会被忽略',
+            '改进：英文界面词按不区分大小写匹配，无关英文闲聊仍会忽略；最近 24h 内没识别出来的消息会在识别规则改进后被重新检查',
             '测试：补充这条真实反馈与「把按钮去掉」的回归用例',
           ],
           en: [
             'Fixed: broader Chinese/English detection — "没有反应", "点了没反应", "去掉/删掉/移除" and English UI words such as button / icon / UI are recognized now',
             'Fixed: feedback like "这个人像点了没有反应，可以把这个 button 去掉" now becomes a requirement and triggers a self-driven iteration',
-            'Improved: English UI words match case-insensitively while unrelated English chatter is still ignored',
+            'Improved: English UI words match case-insensitively while unrelated English chatter is ignored; recent messages the detector missed are re-checked after a detection-rule improvement',
             'Tests: added regression cases for this real message and a plain "把按钮去掉" request',
           ],
         },

@@ -421,24 +421,39 @@ export function apply(ctx, rawConfig) {
     const windowHours = history ? Math.min(168, Math.max(1, historyHours)) : config.lookbackHours
     const cutoff = now - windowHours * 60 * 60_000
     const baselineCutoff = state.installTime - config.lookbackHours * 60 * 60_000
+    const recentCutoff = now - config.lookbackHours * 60 * 60_000
     let created = 0
 
     for (const message of messages) {
-      if (!history && state.seen[message.id] !== undefined) continue
-      if (history && findRequirementByMessage(message.id)) {
-        markSeen(message.id, message.at)
-        continue
-      }
-      if (!history) markSeen(message.id, message.at)
       if (history) {
         if (message.at < cutoff) continue
-      } else if (message.at < baselineCutoff) {
+        if (findRequirementByMessage(message.id)) {
+          markSeen(message.id, message.at)
+          continue
+        }
+      } else {
+        if (state.seen[message.id] !== undefined) continue
+        // Outside the rolling lookback window (or before the first run) a
+        // message is final: remember it and never re-check it.
+        if (message.at < baselineCutoff || message.at < recentCutoff) {
+          markSeen(message.id, message.at)
+          continue
+        }
+      }
+      if (!state.enabled) {
+        if (!history) markSeen(message.id, message.at)
         continue
       }
-      if (!state.enabled) continue
+      const existing = findRequirementByMessage(message.id)
       const verdict = detectIdea(message.text, config)
-      if (!verdict.matched) continue
-      if (findRequirementByMessage(message.id)) continue
+      const matched = verdict.matched && !existing
+      if (!history) {
+        // Only recognized ideas are remembered permanently. A recent message
+        // the detector did not understand stays unseen, so an improved
+        // detector (next release) can still pick it up inside the window.
+        if (matched || existing) markSeen(message.id, message.at)
+      }
+      if (!matched) continue
       const requirement = buildRequirement(message, {
         title: verdict.title,
         maxMessageChars: config.maxMessageChars,

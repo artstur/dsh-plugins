@@ -832,6 +832,12 @@ class ContactsHost {
     this.syncBridges();
     this.startReleaseWatch();
     this.scheduleUpdateChecks();
+    // The title-bar shortcut that used to create "Chat with myself" is gone,
+    // so the pinned row has to exist on its own: it is the only way to write
+    // notes to yourself. Existing conversations stay untouched.
+    if (!this.loaded.contacts.some((entry) => entry.self === true)) {
+      this.ensureSelfChat(false);
+    }
     if (!this.loaded.activeId && this.loaded.contacts.length) {
       this.loaded.activeId = this.loaded.contacts[0].id;
       this.persist();
@@ -1230,8 +1236,9 @@ class ContactsHost {
     );
   }
 
-  /** Opens the conversation with myself, creating it the first time. */
-  ensureSelfChat() {
+  /** Opens the conversation with myself, creating it the first time.
+   *  `activate` is false when start() only needs the pinned row to exist. */
+  ensureSelfChat(activate = true) {
     let contact = this.loaded.contacts.find((entry) => entry.self === true);
     if (!contact) {
       contact = makeContact({
@@ -1246,7 +1253,7 @@ class ContactsHost {
       this.loaded.contacts.unshift(contact);
       this.loaded.threads[contact.id] = [];
     }
-    this.loaded.activeId = contact.id;
+    if (activate) this.loaded.activeId = contact.id;
     this.persist();
     this.broadcastState();
     return { ok: true, contact: this.meta(contact), state: this.snapshot() };
