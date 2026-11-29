@@ -19,7 +19,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'alongTickets';
     const PANEL_ID = 'along-tickets';
-    const VERSION = '1.2.0';
+    const VERSION = '1.2.1';
     const API = '/plugin/along-tickets';
     const REFRESH_MS = 20000;
 
@@ -588,6 +588,16 @@ window.__ModuleLoader__.load({
         noteTitle: { zh: 'Along 工单版本记录', en: 'Along Tickets version log' },
         version: VERSION,
         entries: [
+          {
+            version: '1.2.1',
+            at: '2026-11-29T19:57+08:00',
+            source: 'external',
+            sourceName: 'Codex',
+            points: {
+              zh: ['从已应用的目标创建结果关联创建工单，按目标筛选时包含创建过程；严格核对目标所属用户。'],
+              en: ['Link goal-creation tickets through applied results so goal filtering includes creation, with strict owner matching.'],
+            },
+          },
           {
             version: '1.2.0',
             at: '2026-11-29T19:43+08:00',
