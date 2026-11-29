@@ -37,6 +37,8 @@ WHERE t.id = %ID%`
 
 const TRIGGERS_SQL = 'SELECT id, value FROM trigger'
 const MASTER_SQL = "SELECT value FROM kv WHERE key = 'master-id'"
+const GOALS_SQL = `SELECT g.id, g.user_id AS userId, r.title
+FROM goal g LEFT JOIN goal_revision r ON r.goal_id = g.id AND r.revision = g.current_revision`
 
 /** A stable, panel-readable failure (missing database, missing sqlite3, …). */
 export class AlongTicketsError extends Error {
@@ -55,6 +57,7 @@ export function resolveConfig(rawConfig) {
   return {
     enabled: config.enabled !== false,
     stateDir,
+    alongStateDir: typeof config.alongStateDir === 'string' ? config.alongStateDir.trim() : '',
     dbFile: typeof config.dbFile === 'string' && config.dbFile.trim() !== '' ? config.dbFile.trim() : DEFAULT_DB_FILE,
     sqlite: typeof config.sqlite === 'string' && config.sqlite.trim() !== '' ? config.sqlite.trim() : DEFAULT_SQLITE,
     timeoutMs: Number.isFinite(config.timeoutMs) && config.timeoutMs > 0 ? config.timeoutMs : DEFAULT_TIMEOUT_MS,
@@ -142,6 +145,24 @@ function compareTicketsDesc(left, right) {
   return rightTime - leftTime
 }
 
+/** Optional current goal names; ownership must match before a name is attached. */
+async function addGoalTitles(config, tickets) {
+  if (!config.alongStateDir || !tickets.some((ticket) => ticket.goalId)) return
+  let rows
+  try {
+    rows = await queryRows({ ...config, stateDir: config.alongStateDir, dbFile: 'along.sqlite' }, GOALS_SQL)
+  } catch (error) {
+    // Historical tickets remain readable when the optional goal store is unavailable.
+    if (error instanceof AlongTicketsError) return
+    throw error
+  }
+  const goals = new Map(rows.map((row) => [JSON.stringify([row.userId, row.id]), row.title]))
+  for (const ticket of tickets) {
+    const title = goals.get(JSON.stringify([ticket.userId, ticket.goalId]))
+    if (typeof title === 'string' && title.trim()) ticket.goalTitle = title.trim()
+  }
+}
+
 /** The panel's list payload. */
 export async function readState(config) {
   const rows = await queryRows(config, TICKETS_SQL)
@@ -155,6 +176,7 @@ export async function readState(config) {
     const trigger = triggerForTicket(ticket, decision, triggers)
     tickets.push(summarizeTicket({ id: row.id, ticket, decision, trigger }))
   }
+  await addGoalTitles(config, tickets)
   tickets.sort(compareTicketsDesc)
   return {
     stateDir: config.stateDir,
@@ -179,10 +201,12 @@ export async function readTicketDetail(config, id) {
   const masterSessionId = await readMasterSessionId(config)
   const decision = parseRecord(row.decision)
   const trigger = triggerForTicket(ticket, decision, triggers)
+  const detail = ticketDetail({ id, ticket, decision, trigger, masterSessionId })
+  await addGoalTitles(config, [detail])
   return {
     stateDir: config.stateDir,
     generatedAt: new Date().toISOString(),
-    ticket: ticketDetail({ id, ticket, decision, trigger, masterSessionId }),
+    ticket: detail,
   }
 }
 

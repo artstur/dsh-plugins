@@ -93,6 +93,26 @@ function scopeOf(ticket) {
   return scope !== null && typeof scope === 'object' ? scope : {}
 }
 
+function firstText(...values) {
+  return values.find((value) => typeof value === 'string' && value.trim() !== '')?.trim() ?? ''
+}
+
+/** Stable ownership and goal identities across legacy requests and bound Along events. */
+export function ticketIdentity(ticket, trigger, decision) {
+  const basis = basisOf(ticket)
+  const scope = scopeOf(ticket)
+  const goal = scope.goal ?? trigger?.meta?.goal ?? {}
+  const threads = Array.isArray(trigger?.threads) ? trigger.threads : []
+  const thread = firstText(decision?.threadKey, threads.find((item) => item?.source === 'along')?.id)
+  const threadGoal = /^(?:along:)?goal\/([^/]+)(?:\/|$)/.exec(thread)?.[1]
+  return {
+    userId: firstText(ticket?.mandate?.actor?.id, trigger?.actor?.id, scope.userId, scope.user_id, basis.sender),
+    userName: firstText(basis.sender, trigger?.actor?.name),
+    goalId: firstText(goal.id, goal.goalId, goal.goal_id, scope.goalId, scope.goal_id, basis.goalId, trigger?.meta?.goal_id, threadGoal),
+    goalTitle: firstText(goal.title, scope.goalTitle, trigger?.meta?.goal_title),
+  }
+}
+
 /** The Trigger that opened a ticket: the recorded origin first, then the decision's trigger ids. */
 export function triggerForTicket(ticket, decision, triggers) {
   const byId = triggers instanceof Map ? triggers : new Map(Object.entries(triggers ?? {}))
@@ -123,6 +143,7 @@ export function summarizeTicket({ id, ticket, decision, trigger } = {}) {
   const triggerRecord = trigger !== null && typeof trigger === 'object' ? trigger : {}
   return {
     id: ticketId,
+    ...ticketIdentity(record, triggerRecord, verdict),
     title: typeof record.title === 'string' && record.title.trim() !== '' ? record.title.trim() : ticketId,
     createdAt: typeof record.createdAt === 'string' ? record.createdAt : '',
     updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : '',

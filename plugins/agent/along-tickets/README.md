@@ -16,6 +16,10 @@ Along 通过 along-health 桥接（`dsh-superagent` 的 along Source）把动态
 
 每张工单的**发起时间**都会明确写出：列表卡片右上角是「发起时间 + 时间」，详情标题行与「来自 Along 的请求」小节也用「发起时间」标注（取工单的 `createdAt`；缺少触发器时间时回退到工单创建时间）。
 
+列表上方可分别选择**用户**和**目标**，默认是「全部用户」和「全部目标」。两个筛选条件与原有状态筛选取交集；选择不相符的用户和目标会显示「没有符合筛选条件的工单」，不会自动清空选择。选择全部即可取消对应条件。目标按所属用户和目标 ID 区分，同名目标不会混在一起；旧记录缺少身份或目标时仍可在全部列表中查看，并有「未记录用户」「未关联目标」选项。
+
+用户、目标选项来自当前工单历史，列表卡片也显示相应信息。用户身份优先取记录中的绑定 actor，目标兼容旧 `scope.goal`、当前事件的 `goal_id` 和 goal thread。配置可选的 `alongStateDir` 后，会只读查询该目录的 `along.sqlite`，按用户 ID 与目标 ID 匹配当前目标名称；没有目标库时仍显示历史名称或目标 ID。
+
 ## 只读
 
 - Host 半边通过 `sqlite3 -readonly` 读取 `orchestrator.sqlite`，不写入 Along 的任何数据。
@@ -33,6 +37,7 @@ Along 通过 along-health 桥接（`dsh-superagent` 的 along Source）把动态
 ```
 
 可选字段：`dbFile`（默认 `orchestrator.sqlite`）、`sqlite`（默认 `/usr/bin/sqlite3`）、`timeoutMs`（默认 8000）。
+`alongStateDir` 默认为空；云端可设为 `/var/lib/along/data`，以显示当前目标名称。
 
 ## HTTP 接口
 
