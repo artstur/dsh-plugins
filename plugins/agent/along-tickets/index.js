@@ -39,6 +39,10 @@ const TRIGGERS_SQL = 'SELECT id, value FROM trigger'
 const MASTER_SQL = "SELECT value FROM kv WHERE key = 'master-id'"
 const GOALS_SQL = `SELECT g.id, g.user_id AS userId, r.title
 FROM goal g LEFT JOIN goal_revision r ON r.goal_id = g.id AND r.revision = g.current_revision`
+const WORK_GOALS_SQL = `SELECT w.ticket_id AS ticketId,
+COALESCE(w.goal_id, (SELECT c.goal_id FROM changeset c
+WHERE c.work_id = w.work_id AND c.status = 'applied' AND c.goal_id IS NOT NULL
+ORDER BY c.created_at, c.id LIMIT 1)) AS goalId FROM work_link w`
 
 /** A stable, panel-readable failure (missing database, missing sqlite3, …). */
 export class AlongTicketsError extends Error {
@@ -147,17 +151,29 @@ function compareTicketsDesc(left, right) {
 
 /** Optional current goal names; ownership must match before a name is attached. */
 async function addGoalTitles(config, tickets) {
-  if (!config.alongStateDir || !tickets.some((ticket) => ticket.goalId)) return
+  if (!config.alongStateDir || tickets.length === 0) return
+  const goalConfig = { ...config, stateDir: config.alongStateDir, dbFile: 'along.sqlite' }
   let rows
   try {
-    rows = await queryRows({ ...config, stateDir: config.alongStateDir, dbFile: 'along.sqlite' }, GOALS_SQL)
+    rows = await queryRows(goalConfig, GOALS_SQL)
   } catch (error) {
     // Historical tickets remain readable when the optional goal store is unavailable.
     if (error instanceof AlongTicketsError) return
     throw error
   }
   const goals = new Map(rows.map((row) => [JSON.stringify([row.userId, row.id]), row.title]))
+  let workGoals = new Map()
+  try {
+    workGoals = new Map((await queryRows(goalConfig, WORK_GOALS_SQL)).map((row) => [row.ticketId, row.goalId]))
+  } catch (error) {
+    // Older goal stores can still supply names without the work-link tables.
+    if (!(error instanceof AlongTicketsError)) throw error
+  }
   for (const ticket of tickets) {
+    const linkedGoal = workGoals.get(ticket.id)
+    if (!ticket.goalId && typeof linkedGoal === 'string' && goals.has(JSON.stringify([ticket.userId, linkedGoal]))) {
+      ticket.goalId = linkedGoal
+    }
     const title = goals.get(JSON.stringify([ticket.userId, ticket.goalId]))
     if (typeof title === 'string' && title.trim()) ticket.goalTitle = title.trim()
   }
