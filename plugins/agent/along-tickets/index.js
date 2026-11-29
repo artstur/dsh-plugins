@@ -37,6 +37,7 @@ WHERE t.id = %ID%`
 
 const TRIGGERS_SQL = 'SELECT id, value FROM trigger'
 const MASTER_SQL = "SELECT value FROM kv WHERE key = 'master-id'"
+const USERS_SQL = 'SELECT id, name FROM user'
 const GOALS_SQL = `SELECT g.id, g.user_id AS userId, r.title
 FROM goal g LEFT JOIN goal_revision r ON r.goal_id = g.id AND r.revision = g.current_revision`
 const WORK_GOALS_SQL = `SELECT w.ticket_id AS ticketId,
@@ -149,6 +150,24 @@ function compareTicketsDesc(left, right) {
   return rightTime - leftTime
 }
 
+/** Along profile names override historical sender labels for the same user. */
+async function addUserNicknames(config, tickets) {
+  if (!config.alongStateDir || tickets.length === 0) return
+  const alongConfig = { ...config, stateDir: config.alongStateDir, dbFile: 'along.sqlite' }
+  let rows
+  try {
+    rows = await queryRows(alongConfig, USERS_SQL)
+  } catch (error) {
+    if (error instanceof AlongTicketsError) return
+    throw error
+  }
+  const names = new Map(rows.map(({ id, name }) => [id, name]))
+  for (const ticket of tickets) {
+    const nickname = names.get(ticket.userId)
+    if (typeof nickname === 'string') ticket.userName = nickname.trim()
+  }
+}
+
 /** Optional current goal names; ownership must match before a name is attached. */
 async function addGoalTitles(config, tickets) {
   if (!config.alongStateDir || tickets.length === 0) return
@@ -192,7 +211,7 @@ export async function readState(config) {
     const trigger = triggerForTicket(ticket, decision, triggers)
     tickets.push(summarizeTicket({ id: row.id, ticket, decision, trigger }))
   }
-  await addGoalTitles(config, tickets)
+  await Promise.all([addGoalTitles(config, tickets), addUserNicknames(config, tickets)])
   tickets.sort(compareTicketsDesc)
   return {
     stateDir: config.stateDir,
@@ -218,7 +237,7 @@ export async function readTicketDetail(config, id) {
   const decision = parseRecord(row.decision)
   const trigger = triggerForTicket(ticket, decision, triggers)
   const detail = ticketDetail({ id, ticket, decision, trigger, masterSessionId })
-  await addGoalTitles(config, [detail])
+  await Promise.all([addGoalTitles(config, [detail]), addUserNicknames(config, [detail])])
   return {
     stateDir: config.stateDir,
     generatedAt: new Date().toISOString(),

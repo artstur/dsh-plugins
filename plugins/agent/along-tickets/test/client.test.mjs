@@ -50,6 +50,7 @@ function panelHarness(tickets) {
   }
   return {
     render,
+    replaceTickets(tickets) { states[0] = { ...states[0], tickets } },
     nodes,
     select(tree, label, value) {
       const select = nodes(tree, (node) => node.type === 'select' && node.props['aria-label'] === label)[0]
@@ -106,4 +107,17 @@ test('status joins the intersection and missing identities can be selected', () 
   h.select(tree, '用户', '[""]')
   tree = h.render()
   assert.deepEqual(h.cards(tree), ['legacy'])
+})
+
+
+test('refreshing ticket nicknames updates the user option and keeps the selected user', () => {
+  const h = panelHarness(tickets)
+  h.select(h.render(), '用户', '["u1"]')
+  h.replaceTickets(tickets.map(ticket => ticket.userId === 'u1' ? { ...ticket, userName: '当前昵称' } : ticket))
+  const tree = h.render()
+  const [select] = h.nodes(tree, node => node.type === 'select' && node.props['aria-label'] === '用户')
+  assert.equal(select.props.value, '["u1"]')
+  const option = select.children.find(node => node.props.value === '["u1"]')
+  assert.match(option.children[0], /^当前昵称/)
+  assert.deepEqual(h.cards(tree), ['one', 'two'])
 })
