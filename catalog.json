@@ -103,7 +103,7 @@
       "path": "plugins/agent/along-tickets",
       "group": "agent",
       "name": "@local/along-tickets",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Along 工单：把 Along 交给 DSH Super Agent 集群的每一次工单（编排原因、执行与结果）显示在侧边栏插件里，供人复盘与审计。"
     }
   ]

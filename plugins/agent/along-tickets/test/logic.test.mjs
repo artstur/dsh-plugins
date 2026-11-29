@@ -9,6 +9,7 @@ import {
   summarizeTicket,
   ticketDetail,
   ticketStatus,
+  ticketIdentity,
   triggerForTicket,
   trimText,
   workerSessionId,
@@ -146,4 +147,24 @@ test('parseRecord tolerates malformed and non-object values', () => {
 test('countByStatus counts each bucket', () => {
   assert.deepEqual(countByStatus([{ status: 'ended' }, { status: 'open' }, { status: 'active' }, { status: 'ended' }]), { open: 1, active: 1, ended: 2 })
   assert.deepEqual(countByStatus(undefined), { open: 0, active: 0, ended: 0 })
+})
+
+test('ticketIdentity uses bound actors and the goal identifiers of current Along events', () => {
+  assert.deepEqual(ticketIdentity({ mandate: { actor: { id: 'u-one' }, basis: {
+    sender: 'Owner', scope: { goal_id: 'g-one' },
+  } } }, { actor: { id: 'u-other' }, meta: { goal_id: 'g-other' } }), {
+    userId: 'u-one', userName: 'Owner', goalId: 'g-one', goalTitle: '',
+  })
+  assert.equal(ticketIdentity({ mandate: { basis: { via: 'health', goalId: 'g-health' } } }).goalId, 'g-health')
+  assert.equal(ticketIdentity({}, { actor: { id: 'u-two' }, meta: { goal_id: 'g-two' } }).userId, 'u-two')
+  assert.equal(ticketIdentity({}, { meta: { goal_id: 'g-two' } }).goalId, 'g-two')
+  assert.equal(ticketIdentity({}, {}, { threadKey: 'along:goal/g-thread/work/w-one' }).goalId, 'g-thread')
+  assert.equal(ticketIdentity({}, { threads: [{ source: 'along', id: 'goal/g-thread/request/r-one' }] }).goalId, 'g-thread')
+})
+
+test('legacy goal titles remain available and missing or malformed identities stay empty', () => {
+  const summary = summarizeTicket({ ticket: TICKET, trigger: TRIGGER })
+  assert.equal(summary.goalTitle, '我的健康目标')
+  assert.deepEqual(ticketIdentity(undefined, undefined), { userId: '', userName: '', goalId: '', goalTitle: '' })
+  assert.equal(ticketIdentity({ mandate: { basis: { scope: { goal: 'malformed' } } } }).goalId, '')
 })
