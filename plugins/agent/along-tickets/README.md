@@ -18,7 +18,7 @@ Along 通过 along-health 桥接（`dsh-superagent` 的 along Source）把动态
 
 列表上方可分别选择**用户**和**目标**，默认是「全部用户」和「全部目标」。两个筛选条件与原有状态筛选取交集；选择不相符的用户和目标会显示「没有符合筛选条件的工单」，不会自动清空选择。选择全部即可取消对应条件。目标按所属用户和目标 ID 区分，同名目标不会混在一起；旧记录缺少身份或目标时仍可在全部列表中查看，并有「未记录用户」「未关联目标」选项。
 
-用户、目标选项来自当前工单历史，列表卡片也显示相应信息。用户身份优先取记录中的绑定 actor，目标兼容旧 `scope.goal`、当前事件的 `goal_id` 和 goal thread。配置可选的 `alongStateDir` 后，会只读查询该目录的 `along.sqlite`，按用户 ID 与目标 ID 匹配当前目标名称；没有目标库时仍显示历史名称或目标 ID。
+用户、目标选项来自当前工单历史，列表卡片也显示相应信息。用户身份优先取记录中的绑定 actor，目标兼容旧 `scope.goal`、当前事件的 `goal_id` 和 goal thread。配置可选的 `alongStateDir` 后，会只读查询该目录的 `along.sqlite`，按用户 ID 匹配当前昵称，按用户 ID 与目标 ID 匹配当前目标名称。改名后刷新即可在历史工单和用户筛选中看到新昵称。用户主动清空昵称时显示用户 ID，尚未同步昵称的工单沿用历史显示名或用户 ID。
 新建目标时原始请求可能尚无目标 ID；配置目标库后，插件还会读取 `work_link` 与已应用的 `changeset`，在核对所属用户后关联创建工单，使目标筛选包含该目标的创建过程。
 
 ## 只读
@@ -38,7 +38,7 @@ Along 通过 along-health 桥接（`dsh-superagent` 的 along Source）把动态
 ```
 
 可选字段：`dbFile`（默认 `orchestrator.sqlite`）、`sqlite`（默认 `/usr/bin/sqlite3`）、`timeoutMs`（默认 8000）。
-`alongStateDir` 默认为空；云端可设为 `/var/lib/along/data`，以显示当前目标名称。
+`alongStateDir` 默认为空；云端可设为 `/var/lib/along/data`，以显示当前昵称和目标名称。
 
 ## HTTP 接口
 

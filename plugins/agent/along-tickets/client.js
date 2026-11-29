@@ -19,7 +19,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'alongTickets';
     const PANEL_ID = 'along-tickets';
-    const VERSION = '1.2.1';
+    const VERSION = '1.2.2';
     const API = '/plugin/along-tickets';
     const REFRESH_MS = 20000;
 
@@ -588,6 +588,16 @@ window.__ModuleLoader__.load({
         noteTitle: { zh: 'Along 工单版本记录', en: 'Along Tickets version log' },
         version: VERSION,
         entries: [
+          {
+            version: '1.2.2',
+            at: '2026-11-29T22:12+08:00',
+            source: 'external',
+            sourceName: 'Codex',
+            points: {
+              zh: ['用户筛选、工单卡片与详情显示 Along 账号的当前昵称，历史工单随改名更新。'],
+              en: ['User filters, cards, and details show the current Along nickname for past and new tickets.'],
+            },
+          },
           {
             version: '1.2.1',
             at: '2026-11-29T19:57+08:00',
